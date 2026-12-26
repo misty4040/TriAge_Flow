@@ -10,13 +10,14 @@ Early-stage teams often track bugs and sprint tasks across scattered chat thread
 
 ## Features & Functionality
 
-- **Live Summary Dashboard:** Aggregated MongoDB metrics (`Total`, `Open`, `In Progress`, `Resolved`, and `Critical Active`) with one-click status filtering.
-- **Create & Edit Issues:** Modal form with client-side and Mongoose schema validation for title, description, priority, category, status, assignee, and normalized tags.
-- **Search, Filter & Sort:** Filter by status, priority, category, and keyword search across title, description, assignee, and tags. Sort by newest, oldest, or priority.
-- **Workflow Transitions:** One-click status progression (`Start Work`, `Mark Resolved`, `Reopen`) from issue cards or the detail modal.
-- **Triage Notes:** View and append investigation comments stored as validated Mongoose subdocuments.
-- **Error Handling & Feedback:** Centralized Express error middleware and inline UI alerts with toast notifications.
-- **Pagination:** API supports page-based issue retrieval with configurable limits.
+- **Triage Radar & Dashboard:** Live SVG/CSS radar plotting unresolved `critical` and `high` issues deterministically by ID, paired with a connected stats strip and the 5 oldest open issues with day-age markers (`<3d` cyan, `3–7d` amethyst, `>7d` red).
+- **Full-Screen Triage Mode:** Keyboard-driven queue (`1–4` priority, `S` start work, `R` resolve, `N` add note, `←/→` navigate, `Esc` exit) with progress tracking.
+- **Sprint Kanban Board:** Three-column board (`Open`, `In progress`, `Resolved`) with drag-and-drop status updates, optimistic UI with rollback on API failure, and inline status menus.
+- **List View & Bulk Operations:** Priority-rail rows, `220ms` debounced search, status/priority/category/sort filters, multi-select checkboxes with bulk status/priority updates, and pagination.
+- **Command Palette & Shortcuts:** `Ctrl/Cmd+K` palette to jump between views, trigger actions, or open issues; `?` modal for keyboard shortcuts.
+- **Sprint Insights:** Full-dataset analytics (loads all pages) showing resolution rate, open-issue age distribution, and status/priority/category charts.
+- **Productivity Extras:** 5-second undo-delete toast, `localStorage` saved filter views, Markdown sprint summary copy, and CSV export.
+- **Issue Drawer & Triage Notes:** Slide-over detail drawer with inline status updates, edit modal (with removable tag chips up to 8 and character counters), and a vertical triage notes timeline.
 
 ---
 
@@ -69,12 +70,25 @@ Frigga/
         ├── index.css
         ├── api/
         │   └── issuesApi.js
+        ├── utils/
+        │   └── issueHelpers.js
         └── components/
-            ├── StatsBar.jsx
+            ├── AgeBadge.jsx
+            ├── BoardView.jsx
+            ├── CommandPalette.jsx
+            ├── DashboardView.jsx
             ├── FilterBar.jsx
+            ├── InsightsView.jsx
             ├── IssueCard.jsx
+            ├── IssueDetailModal.jsx
             ├── IssueFormModal.jsx
-            └── IssueDetailModal.jsx
+            ├── ListView.jsx
+            ├── ShortcutsModal.jsx
+            ├── Sidebar.jsx
+            ├── StatsBar.jsx
+            ├── TopBar.jsx
+            ├── TriageMode.jsx
+            └── TriageRadar.jsx
 ```
 
 ### REST API Endpoints
@@ -207,23 +221,27 @@ The existing test suite covers:
 
 ## Screenshots / Demonstration
 
-### 1. Main Dashboard
+### 1. Dashboard & Triage Radar
 
-![Dashboard](docs/screenshots/dashboard.png)
+![Dashboard and Triage Radar](docs/screenshots/dashboard.png)
 
-### 2. Create / Log Issue
+### 2. Sprint Kanban Board
 
-![Create Issue](docs/screenshots/create-issue.png)
+![Sprint Kanban Board](docs/screenshots/board.png)
 
-### 3. Issue Details & Triage Notes
+### 3. Full-Screen Triage Mode
 
-![Issue Details](docs/screenshots/issue-details.png)
+![Full-Screen Triage Mode](docs/screenshots/triage-mode.png)
 
-### 4. Search & Filter
+### 4. Sprint Insights
 
-![Filtered View](docs/screenshots/filtered-view.png)
+![Sprint Insights](docs/screenshots/insights.png)
 
-### 5. Automated Tests
+### 5. Issue Drawer & Triage Notes
+
+![Issue Drawer and Triage Notes](docs/screenshots/issue-details.png)
+
+### 6. Automated Tests
 
 ![Tests Passing](docs/screenshots/tests-passing.png)
 
