@@ -1,33 +1,33 @@
 import { useState } from 'react';
 
-export function FilterBar({ filters, onChange, onReset }) {
-  const [filtersOpen, setFiltersOpen] = useState(false);
+export function FilterBar({
+  filters,
+  onChange,
+  onReset,
+  savedViews,
+  onSaveView,
+  onApplyView,
+  onDeleteView,
+  onExportCsv,
+  onCopySummary,
+}) {
+  const [viewName, setViewName] = useState('');
+  const [savingView, setSavingView] = useState(false);
 
   const hasActiveFilters =
     filters.q || filters.status || filters.priority || filters.category || filters.sort !== 'newest';
 
-  return (
-    <section className="filter-bar" aria-label="Filter and search issues">
-      <div className="search-row">
-        <input
-          type="search"
-          className="input"
-          placeholder="Search title, description, assignee, or tag..."
-          value={filters.q}
-          onChange={(e) => onChange({ q: e.target.value, page: 1 })}
-          aria-label="Search issues"
-        />
-        <button
-          type="button"
-          className="btn btn-secondary btn-sm filter-toggle-btn"
-          aria-expanded={filtersOpen}
-          onClick={() => setFiltersOpen((prev) => !prev)}
-        >
-          Filters
-        </button>
-      </div>
+  function handleSaveSubmit(e) {
+    e.preventDefault();
+    if (!viewName.trim()) return;
+    onSaveView(viewName.trim());
+    setViewName('');
+    setSavingView(false);
+  }
 
-      <div className={`filter-controls ${filtersOpen ? 'is-open' : ''}`}>
+  return (
+    <section className="filter-bar" aria-label="Filter and export controls">
+      <div className="filter-row">
         <select
           className="select"
           value={filters.status}
@@ -82,7 +82,61 @@ export function FilterBar({ filters, onChange, onReset }) {
             Reset
           </button>
         )}
+
+        <div style={{ marginLeft: 'auto', display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
+          <button type="button" className="btn btn-secondary btn-sm" onClick={onCopySummary}>
+            Copy sprint summary
+          </button>
+          <button type="button" className="btn btn-secondary btn-sm" onClick={onExportCsv}>
+            Export CSV
+          </button>
+          <button
+            type="button"
+            className="btn btn-ghost btn-sm"
+            onClick={() => setSavingView((prev) => !prev)}
+          >
+            Save view
+          </button>
+        </div>
       </div>
+
+      {(savedViews.length > 0 || savingView) && (
+        <div className="saved-views-row">
+          <span style={{ fontSize: '11px', color: 'var(--muted)' }}>Saved views:</span>
+          {savedViews.map((view) => (
+            <span key={view.id} className="saved-view-chip">
+              <button type="button" onClick={() => onApplyView(view)}>
+                {view.name}
+              </button>
+              <button
+                type="button"
+                aria-label={`Delete view ${view.name}`}
+                onClick={() => onDeleteView(view.id)}
+              >
+                ×
+              </button>
+            </span>
+          ))}
+
+          {savingView && (
+            <form onSubmit={handleSaveSubmit} style={{ display: 'inline-flex', gap: '6px' }}>
+              <input
+                type="text"
+                className="input"
+                style={{ width: '150px', padding: '3px 8px', fontSize: '12px' }}
+                placeholder="View name..."
+                value={viewName}
+                onChange={(e) => setViewName(e.target.value)}
+                maxLength={30}
+                autoFocus
+              />
+              <button type="submit" className="btn btn-primary btn-sm">
+                Save
+              </button>
+            </form>
+          )}
+        </div>
+      )}
     </section>
   );
 }

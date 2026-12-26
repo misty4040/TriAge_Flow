@@ -236,4 +236,41 @@ During the development of TriageFlow, the CodeZero VS Code Extension was used th
 ### Task 1 — Backend Controller Analysis
 
 - **How CodeZero helped:** Analyzed the `getIssues` controller and explained regex escaping, search filters, priority sorting, MongoDB aggregation, and pagination.
-- **Independently verified:**
+- **Independently verified:** Compared the explanation with the actual implementation in `issueController.js`.
+- **Outcome:** Improved understanding of backend filtering, sorting, and query execution.
+
+### Task 2 — Issue Form Enhancement Review
+
+- **How CodeZero helped:** Reviewed `IssueFormModal.jsx` and proposed a minimal implementation plan for a live description character counter.
+- **Independently verified:** Checked the existing React state, `maxLength={2000}` restriction, and description validation.
+- **Outcome:** Identified a minimal approach to adding character-count feedback without changing existing form submission logic.
+
+### Task 3 — API Test Coverage Analysis
+
+- **How CodeZero helped:** Reviewed `issues.test.js` and identified existing test coverage and missing edge cases.
+- **Independently verified:** Compared the suggested test cases with the existing test suite.
+- **Outcome:** Identified gaps involving pagination, chronological sorting, category filtering, single-issue retrieval, and error handling.
+
+### Task 4 — Frontend–Backend Integration Review
+
+- **How CodeZero helped:** Analyzed potential integration risks across issue creation, editing, filtering, pagination, and comments.
+- **Independently verified:** Reviewed the suggested scenarios against the frontend and backend implementation.
+- **Outcome:** Identified practical manual verification scenarios for important application workflows.
+
+**Reflection:** CodeZero was used as a development assistant. Its explanations and recommendations were reviewed against the actual project implementation rather than accepted without verification.
+
+---
+
+## Live Demo
+
+- **Frontend:** https://triageflow-wine.vercel.app/
+- **Backend:** https://triageflow-api-u69d.onrender.com/
+- **Health Check:** https://triageflow-api-u69d.onrender.com/api/health
+
+## GitHub Repository
+
+https://github.com/misty4040/TriAge_Flow
+
+---
+
+**Developed as a MERN Stack Project — TriageFlow**
