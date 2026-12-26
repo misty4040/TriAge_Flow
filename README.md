@@ -159,7 +159,20 @@ npm run build
 
 ## Screenshots / Demonstration
 
-> Add screenshots or a short demo GIF/video link here after running the app locally (`http://localhost:5173`).
+### 1. Main Dashboard
+![Dashboard](docs/screenshots/dashboard.png)
+
+### 2. Create / Log Issue
+![Create Issue](docs/screenshots/create-issue.png)
+
+### 3. Issue Details & Triage Notes
+![Issue Details](docs/screenshots/issue-details.png)
+
+### 4. Search & Filter
+![Filtered View](docs/screenshots/filtered-view.png)
+
+### 5. Automated Tests
+![Tests Passing](docs/screenshots/tests-passing.png)
 
 ---
 
