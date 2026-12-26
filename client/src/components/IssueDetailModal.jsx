@@ -1,16 +1,63 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 
-const STATUS_LABELS = {
-  open: 'Open',
-  in_progress: 'In Progress',
-  resolved: 'Resolved',
+const FOCUSABLE_SELECTOR =
+  'button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
+
+const PRIORITY_LABELS = {
+  critical: 'Critical',
+  high: 'High',
+  medium: 'Medium',
+  low: 'Low',
+};
+
+const CATEGORY_LABELS = {
+  bug: 'Bug',
+  feature: 'Feature',
+  improvement: 'Improvement',
+  chore: 'Chore',
 };
 
 export function IssueDetailModal({ issue, onClose, onEdit, onAddComment, onStatusChange }) {
+  const drawerRef = useRef(null);
+  const previousFocusRef = useRef(null);
+
   const [author, setAuthor] = useState('');
   const [body, setBody] = useState('');
   const [error, setError] = useState('');
   const [submitting, setSubmitting] = useState(false);
+
+  useEffect(() => {
+    previousFocusRef.current = document.activeElement;
+    const firstFocusable = drawerRef.current?.querySelector(FOCUSABLE_SELECTOR);
+    firstFocusable?.focus();
+
+    function handleKeyDown(e) {
+      if (e.key === 'Escape') {
+        e.preventDefault();
+        onClose();
+        return;
+      }
+      if (e.key === 'Tab' && drawerRef.current) {
+        const focusables = drawerRef.current.querySelectorAll(FOCUSABLE_SELECTOR);
+        if (!focusables.length) return;
+        const first = focusables[0];
+        const last = focusables[focusables.length - 1];
+        if (e.shiftKey && document.activeElement === first) {
+          e.preventDefault();
+          last.focus();
+        } else if (!e.shiftKey && document.activeElement === last) {
+          e.preventDefault();
+          first.focus();
+        }
+      }
+    }
+
+    document.addEventListener('keydown', handleKeyDown);
+    return () => {
+      document.removeEventListener('keydown', handleKeyDown);
+      previousFocusRef.current?.focus?.();
+    };
+  }, [onClose]);
 
   async function handleCommentSubmit(e) {
     e.preventDefault();
@@ -21,7 +68,7 @@ export function IssueDetailModal({ issue, onClose, onEdit, onAddComment, onStatu
       return;
     }
     if (body.trim().length < 2) {
-      setError('Triage note must be at least 2 characters.');
+      setError('Note must be at least 2 characters.');
       return;
     }
 
@@ -37,114 +84,160 @@ export function IssueDetailModal({ issue, onClose, onEdit, onAddComment, onStatu
   }
 
   return (
-    <div className="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="detail-title">
-      <div className="modal-panel modal-panel-lg">
-        <div className="modal-header">
-          <div className="badge-row">
-            <span className={`badge badge-priority-${issue.priority}`}>{issue.priority}</span>
-            <span className={`badge badge-status-${issue.status}`}>
-              {STATUS_LABELS[issue.status] || issue.status}
+    <div
+      className="backdrop drawer-backdrop"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="detail-title"
+      onMouseDown={(e) => {
+        if (e.target === e.currentTarget) onClose();
+      }}
+    >
+      <aside className="drawer-panel" ref={drawerRef}>
+        <div className="drawer-header">
+          <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+            <span className={`priority-label priority-label-${issue.priority}`}>
+              {PRIORITY_LABELS[issue.priority] || issue.priority}
             </span>
-            <span className="badge badge-category">{issue.category}</span>
+            <span style={{ fontSize: '12px', color: 'var(--text-muted)' }}>
+              {CATEGORY_LABELS[issue.category] || issue.category}
+            </span>
           </div>
-          <div className="modal-header-actions">
-            <button type="button" className="btn btn-secondary btn-sm" onClick={() => onEdit(issue)}>
+
+          <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+            <button
+              type="button"
+              className="btn btn-secondary btn-sm"
+              onClick={() => onEdit(issue)}
+            >
               Edit
             </button>
-            <button type="button" className="btn btn-ghost btn-sm" onClick={onClose}>
-              Close
+            <button
+              type="button"
+              className="btn btn-icon"
+              onClick={onClose}
+              aria-label="Close details"
+            >
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+                <path d="M18 6 6 18M6 6l12 12" />
+              </svg>
             </button>
           </div>
         </div>
 
-        <h2 id="detail-title" className="detail-title">
-          {issue.title}
-        </h2>
+        <div className="drawer-body">
+          <h2 id="detail-title" className="drawer-title">
+            {issue.title}
+          </h2>
 
-        <p className="detail-description">{issue.description}</p>
+          <p className="drawer-description">{issue.description}</p>
 
-        <div className="detail-meta-grid">
-          <div>
-            <span className="meta-label">Assignee</span>
-            <span className="meta-value">{issue.assignee || 'Unassigned'}</span>
-          </div>
-          <div>
-            <span className="meta-label">Status</span>
-            <select
-              className="select select-compact"
-              value={issue.status}
-              onChange={(e) => onStatusChange(issue._id, e.target.value)}
-            >
-              <option value="open">Open</option>
-              <option value="in_progress">In Progress</option>
-              <option value="resolved">Resolved</option>
-            </select>
-          </div>
-          <div>
-            <span className="meta-label">Created</span>
-            <span className="meta-value">{new Date(issue.createdAt).toLocaleString()}</span>
-          </div>
-        </div>
-
-        {issue.tags?.length > 0 && (
-          <div className="tag-row">
-            {issue.tags.map((tag) => (
-              <span key={tag} className="tag">
-                #{tag}
+          <div className="drawer-meta-grid">
+            <div>
+              <span className="meta-label">Status</span>
+              <select
+                className="select"
+                aria-label="Issue status"
+                value={issue.status}
+                onChange={(e) => onStatusChange(issue._id, e.target.value)}
+              >
+                <option value="open">Open</option>
+                <option value="in_progress">In progress</option>
+                <option value="resolved">Resolved</option>
+              </select>
+            </div>
+            <div>
+              <span className="meta-label">Assignee</span>
+              <span className="meta-value">{issue.assignee || 'Unassigned'}</span>
+            </div>
+            <div>
+              <span className="meta-label">Created</span>
+              <span className="meta-value tabular">
+                {new Date(issue.createdAt).toLocaleDateString(undefined, {
+                  month: 'short',
+                  day: 'numeric',
+                  hour: '2-digit',
+                  minute: '2-digit',
+                })}
               </span>
-            ))}
+            </div>
           </div>
-        )}
 
-        <hr className="divider" />
-
-        <section className="comments-section">
-          <h3>Triage Notes ({issue.comments?.length || 0})</h3>
-
-          {issue.comments?.length ? (
-            <ul className="comments-list">
-              {issue.comments.map((comment) => (
-                <li key={comment._id} className="comment-item">
-                  <div className="comment-header">
-                    <strong>{comment.author}</strong>
-                    <span>{new Date(comment.createdAt).toLocaleString()}</span>
-                  </div>
-                  <p>{comment.body}</p>
-                </li>
+          {issue.tags?.length > 0 && (
+            <div className="chips-wrap" style={{ marginBottom: '12px' }}>
+              {issue.tags.map((tag) => (
+                <span key={tag} className="tag-chip">
+                  #{tag}
+                </span>
               ))}
-            </ul>
-          ) : (
-            <p className="empty-notes">No triage notes yet. Add the first investigation note below.</p>
+            </div>
           )}
 
-          <form onSubmit={handleCommentSubmit} className="comment-form">
-            {error && <div className="alert alert-error">{error}</div>}
-            <div className="comment-inputs">
-              <input
-                type="text"
-                className="input"
-                placeholder="Your name"
-                value={author}
-                onChange={(e) => setAuthor(e.target.value)}
-                maxLength={60}
-                required
-              />
-              <input
-                type="text"
-                className="input comment-body-input"
-                placeholder="Add a triage note or root-cause finding..."
-                value={body}
-                onChange={(e) => setBody(e.target.value)}
-                maxLength={1000}
-                required
-              />
-              <button type="submit" className="btn btn-primary" disabled={submitting}>
-                {submitting ? 'Adding...' : 'Add Note'}
-              </button>
+          <hr className="divider" />
+
+          <section aria-label="Triage notes">
+            <h3 className="notes-heading tabular">
+              Triage notes ({issue.comments?.length || 0})
+            </h3>
+
+            {issue.comments?.length ? (
+              <ol className="timeline">
+                {issue.comments.map((comment) => (
+                  <li key={comment._id} className="timeline-item">
+                    <div className="timeline-meta">
+                      <strong>{comment.author}</strong>
+                      <span className="tabular">
+                        {new Date(comment.createdAt).toLocaleString(undefined, {
+                          month: 'short',
+                          day: 'numeric',
+                          hour: '2-digit',
+                          minute: '2-digit',
+                        })}
+                      </span>
+                    </div>
+                    <p>{comment.body}</p>
+                  </li>
+                ))}
+              </ol>
+            ) : (
+              <p className="empty-notes">No triage notes yet.</p>
+            )}
+          </section>
+        </div>
+
+        <form onSubmit={handleCommentSubmit} className="drawer-footer" noValidate>
+          {error && (
+            <div className="alert-error" role="alert" style={{ marginBottom: '8px' }}>
+              <span>{error}</span>
             </div>
-          </form>
-        </section>
-      </div>
+          )}
+          <div className="note-form-grid">
+            <input
+              type="text"
+              className="input"
+              placeholder="Your name"
+              aria-label="Your name"
+              value={author}
+              onChange={(e) => setAuthor(e.target.value)}
+              maxLength={60}
+              required
+            />
+            <input
+              type="text"
+              className="input"
+              placeholder="Add a note..."
+              aria-label="Note body"
+              value={body}
+              onChange={(e) => setBody(e.target.value)}
+              maxLength={1000}
+              required
+            />
+            <button type="submit" className="btn btn-primary" disabled={submitting}>
+              {submitting ? 'Adding...' : 'Add note'}
+            </button>
+          </div>
+        </form>
+      </aside>
     </div>
   );
 }

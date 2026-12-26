@@ -1,21 +1,33 @@
+import { useState } from 'react';
+
 export function FilterBar({ filters, onChange, onReset }) {
+  const [filtersOpen, setFiltersOpen] = useState(false);
+
   const hasActiveFilters =
     filters.q || filters.status || filters.priority || filters.category || filters.sort !== 'newest';
 
   return (
     <section className="filter-bar" aria-label="Filter and search issues">
-      <div className="search-wrap">
+      <div className="search-row">
         <input
           type="search"
-          className="input search-input"
+          className="input"
           placeholder="Search title, description, assignee, or tag..."
           value={filters.q}
           onChange={(e) => onChange({ q: e.target.value, page: 1 })}
           aria-label="Search issues"
         />
+        <button
+          type="button"
+          className="btn btn-secondary btn-sm filter-toggle-btn"
+          aria-expanded={filtersOpen}
+          onClick={() => setFiltersOpen((prev) => !prev)}
+        >
+          Filters
+        </button>
       </div>
 
-      <div className="filter-controls">
+      <div className={`filter-controls ${filtersOpen ? 'is-open' : ''}`}>
         <select
           className="select"
           value={filters.status}
@@ -24,7 +36,7 @@ export function FilterBar({ filters, onChange, onReset }) {
         >
           <option value="">All statuses</option>
           <option value="open">Open</option>
-          <option value="in_progress">In Progress</option>
+          <option value="in_progress">In progress</option>
           <option value="resolved">Resolved</option>
         </select>
 
@@ -66,7 +78,7 @@ export function FilterBar({ filters, onChange, onReset }) {
         </select>
 
         {hasActiveFilters && (
-          <button type="button" className="btn btn-ghost" onClick={onReset}>
+          <button type="button" className="btn btn-ghost btn-sm" onClick={onReset}>
             Reset
           </button>
         )}

@@ -89,7 +89,7 @@ export default function App() {
       if (selectedIssue?._id === updated._id) {
         setSelectedIssue(updated);
       }
-      showToast('Issue updated');
+      showToast('Changes saved');
     } else {
       await createIssue(payload);
       showToast('Issue created');
@@ -104,7 +104,7 @@ export default function App() {
       if (selectedIssue?._id === updated._id) {
         setSelectedIssue(updated);
       }
-      showToast(`Status updated to ${nextStatus.replace('_', ' ')}`);
+      showToast('Changes saved');
       await loadData();
     } catch (err) {
       setError(err.message || 'Failed to update status.');
@@ -130,15 +130,19 @@ export default function App() {
   async function handleAddComment(issueId, payload) {
     const updated = await addIssueComment(issueId, payload);
     setSelectedIssue(updated);
-    showToast('Triage note added');
+    showToast('Note added');
     await loadData();
   }
+
+  const hasActiveFilters = Boolean(
+    filters.q || filters.status || filters.priority || filters.category
+  );
 
   return (
     <div className="app-shell">
       <header className="app-header">
-        <div>
-          <p className="eyebrow">MERN Issue &amp; Sprint Triage</p>
+        <div className="brand-wrap">
+          <span className="brand-dot" aria-hidden="true" />
           <h1>TriageFlow</h1>
         </div>
         <button
@@ -146,11 +150,11 @@ export default function App() {
           className="btn btn-primary"
           onClick={() => setFormModal({ open: true, issue: null })}
         >
-          + Log Issue
+          New issue
         </button>
       </header>
 
-      <main className="app-main">
+      <main>
         <StatsBar
           stats={stats}
           activeStatus={filters.status}
@@ -164,30 +168,49 @@ export default function App() {
         />
 
         {error && (
-          <div className="alert alert-error" role="alert">
+          <div className="alert-error" role="alert">
             <span>{error}</span>
-            <button type="button" className="btn btn-sm btn-ghost" onClick={loadData}>
-              Retry
+            <button type="button" className="btn btn-sm btn-secondary" onClick={loadData}>
+              Try again
             </button>
           </div>
         )}
 
         {loading ? (
-          <div className="state-box">Loading issues...</div>
-        ) : issues.length === 0 ? (
-          <div className="state-box">
-            <p>No issues match your current filters.</p>
-            <button
-              type="button"
-              className="btn btn-secondary"
-              onClick={() => setFormModal({ open: true, issue: null })}
-            >
-              Log the first issue
-            </button>
+          <div className="issue-list" aria-busy="true" aria-label="Loading issues">
+            {[0, 1, 2, 3, 4].map((idx) => (
+              <div key={idx} className="skeleton-row">
+                <div className="skeleton-stack">
+                  <div className="skeleton-bar skeleton-title" />
+                  <div className="skeleton-bar skeleton-meta" />
+                </div>
+                <div className="skeleton-btn" />
+              </div>
+            ))}
           </div>
+        ) : issues.length === 0 ? (
+          stats.total === 0 && !hasActiveFilters ? (
+            <div className="state-panel">
+              <p>No issues yet</p>
+              <button
+                type="button"
+                className="btn btn-primary btn-sm"
+                onClick={() => setFormModal({ open: true, issue: null })}
+              >
+                New issue
+              </button>
+            </div>
+          ) : (
+            <div className="state-panel">
+              <p>No issues match these filters</p>
+              <button type="button" className="btn btn-secondary btn-sm" onClick={handleResetFilters}>
+                Reset
+              </button>
+            </div>
+          )
         ) : (
           <>
-            <div className="issues-grid">
+            <div className="issue-list">
               {issues.map((issue) => (
                 <IssueCard
                   key={issue._id}
@@ -202,25 +225,27 @@ export default function App() {
 
             {pagination.totalPages > 1 && (
               <div className="pagination-bar">
-                <button
-                  type="button"
-                  className="btn btn-ghost btn-sm"
-                  disabled={pagination.page <= 1}
-                  onClick={() => handleFilterChange({ page: pagination.page - 1 })}
-                >
-                  Previous
-                </button>
-                <span>
+                <span className="tabular">
                   Page {pagination.page} of {pagination.totalPages} ({pagination.total} total)
                 </span>
-                <button
-                  type="button"
-                  className="btn btn-ghost btn-sm"
-                  disabled={pagination.page >= pagination.totalPages}
-                  onClick={() => handleFilterChange({ page: pagination.page + 1 })}
-                >
-                  Next
-                </button>
+                <div className="pagination-actions">
+                  <button
+                    type="button"
+                    className="btn btn-secondary btn-sm"
+                    disabled={pagination.page <= 1}
+                    onClick={() => handleFilterChange({ page: pagination.page - 1 })}
+                  >
+                    Previous
+                  </button>
+                  <button
+                    type="button"
+                    className="btn btn-secondary btn-sm"
+                    disabled={pagination.page >= pagination.totalPages}
+                    onClick={() => handleFilterChange({ page: pagination.page + 1 })}
+                  >
+                    Next
+                  </button>
+                </div>
               </div>
             )}
           </>
